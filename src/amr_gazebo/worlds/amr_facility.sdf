@@ -1,0 +1,308 @@
+<?xml version="1.0" ?>
+<!--
+  Original Indoor Facility World (16m x 12m) for Autonomous Mobile Robot Navigation
+  Mandatory Features Included:
+    1. Long featureless corridor (North Corridor: y in [3.8, 5.9], x in [-5.8, +4.8])
+    2. Symmetric areas (West Bay vs East Bay mirror-symmetric rooms & pillars)
+    3. Dynamic obstacles (2 physics-enabled mobile carts driven by TrajectoryFollower)
+    4. Narrow passages (0.95m Central Hall chicane doorway at x=-1.2)
+    5. Varying floor textures (4 distinct PBR textured floor zones)
+-->
+<sdf version="1.9">
+  <world name="amr_facility">
+
+    <!-- Physics & simulation plugins tuned for stable, lightweight VirtualBox execution -->
+    <physics name="2ms" type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <scene>
+      <ambient>0.75 0.75 0.75 1.0</ambient>
+      <background>0.82 0.86 0.90 1.0</background>
+      <shadows>false</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 12 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1.0</diffuse>
+      <specular>0.15 0.15 0.15 1.0</specular>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <!-- Uniform flat collision ground plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>30 30</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="outer_ground">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>30 30</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.65 0.65 0.65 1</ambient>
+            <diffuse>0.65 0.65 0.65 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ==================== VARYING FLOOR TEXTURES (4 ZONES) ==================== -->
+    <model name="floor_zones">
+      <static>true</static>
+      <link name="zones_link">
+        <!-- Zone A: Central Hall (Industrial Speckled Concrete) -->
+        <visual name="zone_central_concrete">
+          <pose>0 1.95 0.002 0 0 0</pose>
+          <geometry><box><size>15.8 3.5 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>textures/floor_concrete.png</albedo_map>
+              <roughness>0.85</roughness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <!-- Zone B: Long North Corridor (Dark Slate Walkway) -->
+        <visual name="zone_north_corridor">
+          <pose>0 4.85 0.002 0 0 0</pose>
+          <geometry><box><size>15.8 2.1 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>textures/floor_corridor_slate.png</albedo_map>
+              <roughness>0.75</roughness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <!-- Zone C: West Symmetric Bay (Blue-Gray Lab Checkerboard) -->
+        <visual name="zone_west_bay">
+          <pose>-4.0 -2.9 0.002 0 0 0</pose>
+          <geometry><box><size>7.8 6.0 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>textures/floor_checker_west.png</albedo_map>
+              <roughness>0.6</roughness>
+            </metal></pbr>
+          </material>
+        </visual>
+        <!-- Zone D: East Symmetric Bay (Ochre Industrial Grid) -->
+        <visual name="zone_east_bay">
+          <pose>4.0 -2.9 0.002 0 0 0</pose>
+          <geometry><box><size>7.8 6.0 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <pbr><metal>
+              <albedo_map>textures/floor_hazard_east.png</albedo_map>
+              <roughness>0.7</roughness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ==================== OUTER BOUNDARY WALLS (16m x 12m) ==================== -->
+    <model name="facility_walls">
+      <static>true</static>
+      <link name="walls_link">
+        <!-- North outer wall -->
+        <collision name="wall_north_col"><pose>0 6.0 0.6 0 0 0</pose><geometry><box><size>16.2 0.2 1.2</size></box></geometry></collision>
+        <visual name="wall_north_vis"><pose>0 6.0 0.6 0 0 0</pose><geometry><box><size>16.2 0.2 1.2</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material></visual>
+        <!-- South outer wall -->
+        <collision name="wall_south_col"><pose>0 -6.0 0.6 0 0 0</pose><geometry><box><size>16.2 0.2 1.2</size></box></geometry></collision>
+        <visual name="wall_south_vis"><pose>0 -6.0 0.6 0 0 0</pose><geometry><box><size>16.2 0.2 1.2</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material></visual>
+        <!-- West outer wall -->
+        <collision name="wall_west_col"><pose>-8.0 0 0.6 0 0 0</pose><geometry><box><size>0.2 12.0 1.2</size></box></geometry></collision>
+        <visual name="wall_west_vis"><pose>-8.0 0 0.6 0 0 0</pose><geometry><box><size>0.2 12.0 1.2</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material></visual>
+        <!-- East outer wall -->
+        <collision name="wall_east_col"><pose>8.0 0 0.6 0 0 0</pose><geometry><box><size>0.2 12.0 1.2</size></box></geometry></collision>
+        <visual name="wall_east_vis"><pose>8.0 0 0.6 0 0 0</pose><geometry><box><size>0.2 12.0 1.2</size></box></geometry>
+          <material><ambient>0.82 0.84 0.86 1</ambient><diffuse>0.82 0.84 0.86 1</diffuse></material></visual>
+
+        <!-- 1. LONG FEATURELESS CORRIDOR PARTITION (y=3.7, continuous 11.4m wall x in [-6.0, +5.4]) -->
+        <!-- Leaves West Corridor Entrance [-7.9, -6.0] (1.9m) and East Corridor Exit [+5.4, +7.9] (2.5m) -->
+        <collision name="corridor_wall_col"><pose>-0.3 3.7 0.6 0 0 0</pose><geometry><box><size>11.4 0.2 1.2</size></box></geometry></collision>
+        <visual name="corridor_wall_vis"><pose>-0.3 3.7 0.6 0 0 0</pose><geometry><box><size>11.4 0.2 1.2</size></box></geometry>
+          <material><ambient>0.70 0.74 0.78 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material></visual>
+
+        <!-- 2. SYMMETRIC WEST & EAST BAYS (y <= 0.2) -->
+        <!-- Central spine wall separating West & East Bays (leaves south loop connector y in [-5.9, -4.4]) -->
+        <collision name="spine_wall_col"><pose>0 -2.1 0.6 0 0 0</pose><geometry><box><size>0.2 4.6 1.2</size></box></geometry></collision>
+        <visual name="spine_wall_vis"><pose>0 -2.1 0.6 0 0 0</pose><geometry><box><size>0.2 4.6 1.2</size></box></geometry>
+          <material><ambient>0.65 0.68 0.72 1</ambient><diffuse>0.65 0.68 0.72 1</diffuse></material></visual>
+
+        <!-- West Bay north partition: doorway at x in [-3.6, -2.2] (1.4m wide) -->
+        <collision name="west_bay_left_col"><pose>-5.75 0.2 0.6 0 0 0</pose><geometry><box><size>4.3 0.2 1.2</size></box></geometry></collision>
+        <visual name="west_bay_left_vis"><pose>-5.75 0.2 0.6 0 0 0</pose><geometry><box><size>4.3 0.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.65 0.76 1</ambient><diffuse>0.55 0.65 0.76 1</diffuse></material></visual>
+        <collision name="west_bay_right_col"><pose>-1.1 0.2 0.6 0 0 0</pose><geometry><box><size>2.2 0.2 1.2</size></box></geometry></collision>
+        <visual name="west_bay_right_vis"><pose>-1.1 0.2 0.6 0 0 0</pose><geometry><box><size>2.2 0.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.65 0.76 1</ambient><diffuse>0.55 0.65 0.76 1</diffuse></material></visual>
+
+        <!-- East Bay north partition (mirror-symmetric): doorway at x in [+2.2, +3.6] (1.4m wide) -->
+        <collision name="east_bay_left_col"><pose>1.1 0.2 0.6 0 0 0</pose><geometry><box><size>2.2 0.2 1.2</size></box></geometry></collision>
+        <visual name="east_bay_left_vis"><pose>1.1 0.2 0.6 0 0 0</pose><geometry><box><size>2.2 0.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.65 0.76 1</ambient><diffuse>0.55 0.65 0.76 1</diffuse></material></visual>
+        <collision name="east_bay_right_col"><pose>5.75 0.2 0.6 0 0 0</pose><geometry><box><size>4.3 0.2 1.2</size></box></geometry></collision>
+        <visual name="east_bay_right_vis"><pose>5.75 0.2 0.6 0 0 0</pose><geometry><box><size>4.3 0.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.65 0.76 1</ambient><diffuse>0.55 0.65 0.76 1</diffuse></material></visual>
+
+        <!-- 3. NARROW PASSAGE IN CENTRAL HALL (x=-1.2: gap from y=1.45 to y=2.40 => 0.95m clear width) -->
+        <collision name="narrow_lower_col"><pose>-1.2 0.875 0.6 0 0 0</pose><geometry><box><size>0.25 1.15 1.2</size></box></geometry></collision>
+        <visual name="narrow_lower_vis"><pose>-1.2 0.875 0.6 0 0 0</pose><geometry><box><size>0.25 1.15 1.2</size></box></geometry>
+          <material><ambient>0.85 0.48 0.22 1</ambient><diffuse>0.85 0.48 0.22 1</diffuse></material></visual>
+        <collision name="narrow_upper_col"><pose>-1.2 3.0 0.6 0 0 0</pose><geometry><box><size>0.25 1.2 1.2</size></box></geometry></collision>
+        <visual name="narrow_upper_vis"><pose>-1.2 3.0 0.6 0 0 0</pose><geometry><box><size>0.25 1.2 1.2</size></box></geometry>
+          <material><ambient>0.85 0.48 0.22 1</ambient><diffuse>0.85 0.48 0.22 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ==================== STATIC OBSTACLES & SYMMETRIC PILLARS ==================== -->
+    <model name="static_obstacles">
+      <static>true</static>
+      <link name="obstacles_link">
+        <!-- Symmetric West Bay Pillars -->
+        <collision name="west_pillar_1_col"><pose>-5.0 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry></collision>
+        <visual name="west_pillar_1_vis"><pose>-5.0 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry>
+          <material><ambient>0.35 0.45 0.55 1</ambient><diffuse>0.35 0.45 0.55 1</diffuse></material></visual>
+        <collision name="west_pillar_2_col"><pose>-2.2 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry></collision>
+        <visual name="west_pillar_2_vis"><pose>-2.2 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry>
+          <material><ambient>0.35 0.45 0.55 1</ambient><diffuse>0.35 0.45 0.55 1</diffuse></material></visual>
+
+        <!-- Symmetric East Bay Pillars (exact mirror of West Bay) -->
+        <collision name="east_pillar_1_col"><pose>5.0 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry></collision>
+        <visual name="east_pillar_1_vis"><pose>5.0 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry>
+          <material><ambient>0.35 0.45 0.55 1</ambient><diffuse>0.35 0.45 0.55 1</diffuse></material></visual>
+        <collision name="east_pillar_2_col"><pose>2.2 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry></collision>
+        <visual name="east_pillar_2_vis"><pose>2.2 -2.6 0.5 0 0 0</pose><geometry><box><size>0.55 0.55 1.0</size></box></geometry>
+          <material><ambient>0.35 0.45 0.55 1</ambient><diffuse>0.35 0.45 0.55 1</diffuse></material></visual>
+
+        <!-- Central Hall static crates/cylinders -->
+        <collision name="central_crate_col"><pose>1.5 2.4 0.4 0 0 0</pose><geometry><box><size>0.6 0.6 0.8</size></box></geometry></collision>
+        <visual name="central_crate_vis"><pose>1.5 2.4 0.4 0 0 0</pose><geometry><box><size>0.6 0.6 0.8</size></box></geometry>
+          <material><ambient>0.58 0.42 0.25 1</ambient><diffuse>0.58 0.42 0.25 1</diffuse></material></visual>
+
+        <collision name="east_cylinder_col"><pose>4.6 1.5 0.45 0 0 0</pose><geometry><cylinder><radius>0.35</radius><length>0.9</length></cylinder></geometry></collision>
+        <visual name="east_cylinder_vis"><pose>4.6 1.5 0.45 0 0 0</pose><geometry><cylinder><radius>0.35</radius><length>0.9</length></cylinder></geometry>
+          <material><ambient>0.25 0.55 0.45 1</ambient><diffuse>0.25 0.55 0.45 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ==================== DYNAMIC OBSTACLES (REAL COLLISION + LIDAR DETECTABLE) ==================== -->
+    <!-- Dynamic Obstacle 1: Patrols across Central-East Hall (x=3.0, y between 1.0 and 2.9) -->
+    <model name="dynamic_obstacle_1">
+      <pose>3.0 1.0 0.30 0 0 1.5708</pose>
+      <link name="cart_link">
+        <velocity_decay>
+          <linear>0.5</linear>
+          <angular>0.5</angular>
+        </velocity_decay>
+        <inertial>
+          <mass>10.0</mass>
+          <inertia>
+            <ixx>0.35</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.35</iyy><iyz>0</iyz><izz>0.30</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.42 0.42 0.60</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.01</mu><mu2>0.01</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.42 0.42 0.60</size></box></geometry>
+          <material><ambient>0.92 0.22 0.18 1</ambient><diffuse>0.92 0.22 0.18 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-trajectory-follower-system" name="gz::sim::systems::TrajectoryFollower">
+        <link_name>cart_link</link_name>
+        <loop>true</loop>
+        <force>2.5</force>
+        <torque>1.5</torque>
+        <range_tolerance>0.25</range_tolerance>
+        <waypoints>
+          <waypoint>3.0 2.9</waypoint>
+          <waypoint>3.0 1.0</waypoint>
+        </waypoints>
+      </plugin>
+    </model>
+
+    <!-- Dynamic Obstacle 2: Patrols along the North Featureless Corridor (y=4.8, x between -1.5 and +2.5) -->
+    <model name="dynamic_obstacle_2">
+      <pose>-1.5 4.8 0.30 0 0 0</pose>
+      <link name="cart_link">
+        <velocity_decay>
+          <linear>0.5</linear>
+          <angular>0.5</angular>
+        </velocity_decay>
+        <inertial>
+          <mass>10.0</mass>
+          <inertia>
+            <ixx>0.35</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.35</iyy><iyz>0</iyz><izz>0.30</izz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.22</radius><length>0.60</length></cylinder></geometry>
+          <surface>
+            <friction><ode><mu>0.01</mu><mu2>0.01</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.22</radius><length>0.60</length></cylinder></geometry>
+          <material><ambient>0.95 0.72 0.10 1</ambient><diffuse>0.95 0.72 0.10 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-trajectory-follower-system" name="gz::sim::systems::TrajectoryFollower">
+        <link_name>cart_link</link_name>
+        <loop>true</loop>
+        <force>2.5</force>
+        <torque>1.5</torque>
+        <range_tolerance>0.25</range_tolerance>
+        <waypoints>
+          <waypoint>2.5 4.8</waypoint>
+          <waypoint>-1.5 4.8</waypoint>
+        </waypoints>
+      </plugin>
+    </model>
+
+  </world>
+</sdf>

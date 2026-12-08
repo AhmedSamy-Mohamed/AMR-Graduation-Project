@@ -1,0 +1,10 @@
+<library path="amr_control_plugins">
+  <class
+    name="amr_control/NoisyGazeboSimSystem"
+    type="amr_control::NoisyGazeboSimSystem"
+    base_class_type="gz_ros2_control::GazeboSimSystemInterface">
+    <description>
+      Gazebo Sim ros2_control hardware interface that injects realistic encoder noise and slip drift into wheel joint states.
+    </description>
+  </class>
+</library>

@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="amr_ros2_control" params="controllers_yaml position_noise_stddev:=0.002 velocity_noise_stddev:=0.03 wheel_slip_bias:=0.015">
+
+    <ros2_control name="NoisyGazeboSimSystem" type="system">
+      <hardware>
+        <plugin>amr_control/NoisyGazeboSimSystem</plugin>
+        <param name="position_noise_stddev">${position_noise_stddev}</param>
+        <param name="velocity_noise_stddev">${velocity_noise_stddev}</param>
+        <param name="wheel_slip_bias">${wheel_slip_bias}</param>
+      </hardware>
+
+      <joint name="left_wheel_joint">
+        <command_interface name="velocity">
+          <param name="min">-15.0</param>
+          <param name="max">15.0</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+
+      <joint name="right_wheel_joint">
+        <command_interface name="velocity">
+          <param name="min">-15.0</param>
+          <param name="max">15.0</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>${controllers_yaml}</parameters>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>

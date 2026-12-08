@@ -1,0 +1,29 @@
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Temporary / IDE / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+__pycache__/
+*.pyc
+.DS_Store
+
+# Gazebo & ROS logs / temporary simulation artifacts
+*.bag
+*.db3
+*.mcap
+.ros/
+.gz/
+*.log
+*.tmp
+
+# Secrets / credentials
+.env
+*.pem
+*.key
+*token*
