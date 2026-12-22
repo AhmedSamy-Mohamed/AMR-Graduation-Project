@@ -27,3 +27,15 @@ __pycache__/
 *.pem
 *.key
 *token*
+
+# Local scratch / recording scripts / optional non-submission docs
+final_demo/
+docs/CONNECTEDLABS_ASSESSMENT.md
+
+# Draft / superseded demo recordings (only AMR_Graduation_Project_Final_Demo_5min.webm is submitted)
+media/graduation_project_demo.webm
+media/graduation_project_demo_v2_PARTIAL.webm
+media/graduation_project_demo_v3_FAILED.webm
+media/graduation_project_demo_v4.undefined
+media/AMR_Graduation_Project_Final_Demo.webm
+media/AMR_Graduation_Project_Final_Demo_Gazebo_RViz.webm
